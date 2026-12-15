@@ -1,0 +1,40 @@
+# Python temporary files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Python environments
+.venv/
+venv/
+
+# ROS2 generated directories
+build/
+install/
+log/
+
+# Local planning and private materials
+/docs/
+/reference/
+/handovers/
+/submission/
+/evidence/
+
+# Datasets and training outputs
+dataset/
+datasets/
+runs/
+
+# Temporary files
+*.tmp
+*.log
+
+# Credentials and secrets
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+
+# Operating system files
+.DS_Store
+Thumbs.db
