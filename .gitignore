@@ -38,3 +38,10 @@ credentials.json
 # Operating system files
 .DS_Store
 Thumbs.db
+# Additional private records and authentication files
+/PACKAGE_AUDIT.txt
+/SHA256SUMS.txt
+.Xauthority
+.Xauthority-*
+id_rsa
+id_ed25519

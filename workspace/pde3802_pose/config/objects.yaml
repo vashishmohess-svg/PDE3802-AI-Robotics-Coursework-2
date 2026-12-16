@@ -5,10 +5,11 @@ parent_frame: camera_optical_frame   # TF parent for every object
 smoothing_alpha: 0.6                 # 1.0 = no smoothing, 0.3 = very smooth (more lag)
 
 camera:
-  device: 0                          # /dev/video0
+  device: 0
+  stream_url: "http://127.0.0.1:8765/stream"
   width: 640
-  height: 480                        # must match the calibration resolution
-  fps: 15
+  height: 480
+  fps: 30
   calib_file: /root/ros2_ws/src/pde3802_pose/config/calib.npz
 
 aruco:

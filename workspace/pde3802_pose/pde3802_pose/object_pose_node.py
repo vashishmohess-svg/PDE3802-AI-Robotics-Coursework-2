@@ -46,15 +46,44 @@ class ObjectPoseNode(Node):
         self.K, self.dist = pu.load_calibration(cam['calib_file'])
 
         # ---- Camera ----
-        self.cap = cv2.VideoCapture(int(cam.get('device', 0)), cv2.CAP_V4L2)
-        self.cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'MJPG'))
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, int(cam.get('width', 640)))
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, int(cam.get('height', 480)))
-        self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)     # always use the newest frame
+        self.expected_width = int(cam.get('width', 640))
+        self.expected_height = int(cam.get('height', 480))
+
+        stream_url = cam.get('stream_url')
+
+        if stream_url:
+            # Alternative webcam: MJPEG through SSH reverse tunnel.
+            self.cap = cv2.VideoCapture(
+                str(stream_url), cv2.CAP_FFMPEG
+            )
+            self.get_logger().info('Using MJPEG webcam stream')
+
+        else:
+            # Original lecturer-provided V4L2 camera mode.
+            self.cap = cv2.VideoCapture(
+                int(cam.get('device', 0)), cv2.CAP_V4L2
+            )
+            self.cap.set(
+                cv2.CAP_PROP_FOURCC,
+                cv2.VideoWriter_fourcc(*'MJPG')
+            )
+            self.cap.set(
+                cv2.CAP_PROP_FRAME_WIDTH, self.expected_width
+            )
+            self.cap.set(
+                cv2.CAP_PROP_FRAME_HEIGHT, self.expected_height
+            )
+            self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+
         if not self.cap.isOpened():
-            raise RuntimeError('Cannot open camera. Is another program using it? ls /dev/video*')
+            self.cap.release()
+            raise RuntimeError(
+                'Cannot open camera. Check the configured camera source.'
+            )
+
         w = int(self.cap.get(cv2.CAP_PROP_FRAME_WIDTH))
         h = int(self.cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
         self.get_logger().info(f'Camera open at {w}x{h}')
 
         # ---- ArUco objects ----
@@ -157,9 +186,23 @@ class ObjectPoseNode(Node):
     # ------------------------------------------------------------------
     def tick(self):
         ok, frame = self.cap.read()
-        if not ok:
-            self.get_logger().warn('No camera frame', throttle_duration_sec=2.0)
+
+        if not ok or frame is None:
+            self.get_logger().warn(
+                'No camera frame',
+                throttle_duration_sec=2.0
+            )
             return
+
+        if frame.shape[:2] != (
+            self.expected_height, self.expected_width
+        ):
+            self.get_logger().error(
+                'Camera resolution does not match calibration',
+                throttle_duration_sec=2.0
+            )
+            return
+
         stamp = self.get_clock().now().to_msg()
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 

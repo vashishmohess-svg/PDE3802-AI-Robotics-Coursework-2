@@ -1,0 +1,18 @@
+services:
+  ros:
+    image: pde3802/ros:jazzy-vision
+    container_name: ros_cw2
+    network_mode: host
+    ipc: host
+    environment:
+      - ROS_DOMAIN_ID=18
+      - DISPLAY=:0
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /home/pde3802/ros2_ws_cw2:/root/ros2_ws
+      - /dev:/dev
+      - /tmp/.X11-unix:/tmp/.X11-unix
+    privileged: true
+    restart: "no"
+    stdin_open: true
+    tty: true
