@@ -10,7 +10,7 @@ poses and visualise their positions using TF frames in RViz2.
 
 I successfully implemented and tested the two-object ArUco system.
 I also prepared a dataset for the three remaining markerless objects,
-although I was unable to complete their training and deployment.
+I completed model training and offline testing, although reliable live markerless pose tracking was not achieved.
 
 ## Objects Selected
 
@@ -272,3 +272,61 @@ and RViz2 visualisation.
 
 
 [Watch the ArUco demonstration video](demo/PDE3802_CW2_ArUco_Baseline_Demo.mp4)
+
+
+## Final Markerless Experiment - 18 December 2026
+
+I manually annotated the three markerless object classes in Roboflow using
+six physical keypoints per object. After excluding five mixed scenes with
+potentially incomplete annotations, I retained 48 images:
+
+- Training: 33 images
+- Validation: 10 images
+- Testing: 5 images
+
+I trained a YOLO11n-pose model using Google Colab and a Tesla T4 GPU.
+Training completed after 67 epochs, with the best checkpoint at epoch 52.
+
+| Metric | Validation | Test |
+|---|---:|---:|
+| Bounding box mAP50 | 98.1% | 100.0% |
+| Keypoint mAP50 | 32.9% | 88.8% |
+| Keypoint mAP50-95 | 16.5% | 23.3% |
+
+These results are preliminary because the dataset is small.
+
+I exported the trained model to NCNN and verified that it produced six
+keypoints per detected object. I also transferred the model to the
+Raspberry Pi.
+
+Using the original 640 x 480 photographs, camera calibration and the
+lecturer-provided PnP helper, I obtained the following results:
+
+| Object | Reprojection error |
+|---|---:|
+| iPhone box | 22.27 px |
+| Perfume box | 11.59 px |
+| Perfume box | 14.18 px |
+| Perfume box | 11.32 px |
+| Toothpaste box | 30.03 px |
+
+All five exceeded the configured 8-pixel rejection threshold. Therefore,
+reliable markerless 3D tracking was not achieved or verified in ROS2.
+
+I preserved the working two-object ArUco implementation as the default
+configuration rather than publishing unreliable transforms.
+
+The trained PyTorch model and experimental results are available in
+markerless_results/. The NCNN model is available in
+workspace/pde3802_pose/models/day04_ncnn_model/.
+
+The private dataset is not included in this public repository.
+
+### Assistance and attribution
+
+The project builds on the lecturer-provided starter code and Ultralytics
+YOLO11 pretrained weights. ChatGPT assisted with technical troubleshooting,
+configuration and command preparation, training guidance, and drafting
+documentation and presentation materials. I collected and manually
+annotated the photographs, executed the practical steps and recorded
+the actual experimental results.
